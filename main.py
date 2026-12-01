@@ -35,6 +35,8 @@ DEFAULT_DIR = "/output"
 # damaged or swapped file can never be handed in by mistake.
 EXPECT_WIDTH = 1024
 EXPECT_HEIGHT = 1024
+# The bounty caps the picture at 1 MB (1024x1024 px, at most 1 MB).
+SIZE_LIMIT = 1_000_000
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
@@ -52,6 +54,8 @@ def read_png(path: str) -> bytes:
         blob = handle.read()
     if len(blob) < 33 or blob[:8] != PNG_MAGIC:
         raise PictureError(f"{path} is not a PNG file")
+    if len(blob) > SIZE_LIMIT:
+        raise PictureError(f"{path} is {len(blob)} bytes, over the 1 MB cap")
     width, height = struct.unpack(">II", blob[16:24])
     if (width, height) != (EXPECT_WIDTH, EXPECT_HEIGHT):
         raise PictureError(
